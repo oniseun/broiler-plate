@@ -21,7 +21,10 @@ export class QuestionnaireController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all questionnaire entries' })
+  @ApiOperation({
+    summary: 'List all submissions',
+    description: 'Returns every saved questionnaire row, newest first.',
+  })
   @ApiResponse({ status: 200, description: 'Return all questionnaires.' })
   findAll(): Promise<QuestionnaireListDto[]> {
     return this.questionnaireService.findAll();

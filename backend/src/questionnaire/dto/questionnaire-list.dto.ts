@@ -1,79 +1,48 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Gender } from '../../common/enums/gender.enum';
-import { HealthCondition } from '../../common/enums/health-condition.enum';
-import { YesNo } from '../../common/enums/yes-no.enum';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class QuestionnaireListDto {
-  @ApiProperty({
-    description: 'The unique identifier of the questionnaire',
-    example: 'uuid',
-  })
+  @ApiProperty()
   id: string;
 
-  @ApiProperty({ description: 'The name of the person with masked characters' })
-  name: string;
+  @ApiProperty()
+  fullName: string;
 
-  @ApiProperty({ description: 'The age of the person', example: 30 })
-  age: number;
+  @ApiProperty()
+  email: string;
 
-  @ApiProperty({ enum: Gender, description: 'The gender of the person' })
-  gender: Gender;
+  @ApiProperty({ nullable: true })
+  phone: string | null;
 
-  @ApiProperty({
-    enum: HealthCondition,
-    description: 'The health condition of the person',
-  })
-  healthCondition: HealthCondition;
+  @ApiProperty()
+  country: string;
 
-  @ApiProperty({
-    enum: YesNo,
-    description: 'Whether the person has experienced symptoms',
-  })
-  experiencedSymptoms: YesNo;
+  @ApiProperty()
+  employmentType: string;
 
-  @ApiProperty({
-    description: 'The symptoms experienced by the person',
-    example: 'Cough and fever',
-    required: false,
-  })
-  symptoms?: string;
+  @ApiProperty()
+  department: string;
 
-  @ApiProperty({
-    description: 'Details about any chronic condition the person has',
-    example: 'Diagnosed with chronic arthritis',
-    required: false,
-  })
-  chronicConditionDetails?: string;
+  @ApiProperty()
+  seniority: string;
 
-  @ApiProperty({ description: 'The date the questionnaire was created' })
-  dateCreated: Date;
+  @ApiProperty()
+  workArrangement: string;
 
-  @ApiProperty({ description: 'The date the questionnaire was last updated' })
-  dateUpdated: Date;
+  @ApiProperty()
+  preferredContact: string;
 
-  constructor(partial: Partial<QuestionnaireListDto>) {
-    Object.assign(this, partial);
-    this.name = this.maskName(this.name);
-  }
+  @ApiProperty()
+  availabilityDate: string;
 
-  private maskName(name: string): string {
-    const names = name.split(' ');
+  @ApiProperty()
+  newsletter: boolean;
 
-    if (names.length === 0) {
-      return name;
-    }
+  @ApiPropertyOptional()
+  notes?: string | null;
 
-    const maskNamePart = (part: string): string => {
-      if (part.length > 2) {
-        const middle = part.slice(1, -1).replace(/./g, '*');
-        return `${part[0]}${middle}${part.slice(-1)}`;
-      }
-      return part;
-    };
+  @ApiProperty()
+  createdAt: Date;
 
-    const maskedNames = names.slice(0, -1).map(maskNamePart);
-    const lastName = names[names.length - 1];
-
-    return [...maskedNames, lastName].join(' ');
-  }
+  @ApiProperty()
+  updatedAt: Date;
 }

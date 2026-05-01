@@ -1,61 +1,92 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsEnum,
+  IsBoolean,
+  IsDateString,
+  IsEmail,
+  IsIn,
   IsNotEmpty,
-  IsPositive,
+  IsOptional,
   IsString,
-  ValidateIf,
-  Length,
+  MaxLength,
+  MinLength,
 } from 'class-validator';
-import { Gender } from '../../common/enums/gender.enum';
-import { HealthCondition } from '../../common/enums/health-condition.enum';
-import { YesNo } from '../../common/enums/yes-no.enum';
+
+/** Allowed values — keep in sync with the React form options. */
+export const QUESTIONNAIRE_OPTIONS = {
+  countries: [
+    'United States',
+    'United Kingdom',
+    'Canada',
+    'Germany',
+    'France',
+    'Other',
+  ],
+  employmentTypes: ['full-time', 'part-time', 'contract', 'internship'],
+  departments: ['Engineering', 'Design', 'Product', 'Operations', 'People'],
+  seniorityLevels: ['junior', 'mid', 'senior'],
+  workArrangements: ['remote', 'hybrid', 'onsite'],
+  contactMethods: ['email', 'phone', 'slack'],
+} as const;
 
 export class CreateQuestionnaireDto {
-  @ApiProperty({ description: 'The name of the person', example: 'John Doe' })
+  @ApiProperty({ example: 'Alex Rivera' })
   @IsString()
-  @IsNotEmpty({ message: 'Name is required' })
-  name: string;
+  @IsNotEmpty({ message: 'Full name is required' })
+  @MinLength(2)
+  @MaxLength(120)
+  fullName: string;
 
-  @ApiProperty({ description: 'The age of the person', example: 30 })
-  @IsPositive({ message: 'Age must be a positive number' })
-  age: number;
+  @ApiProperty({ example: 'alex@example.com' })
+  @IsEmail({}, { message: 'Enter a valid email' })
+  email: string;
 
-  @ApiProperty({ enum: Gender, description: 'The gender of the person' })
-  @IsEnum(Gender, { message: 'Gender is required' })
-  gender: Gender;
+  @ApiPropertyOptional({ example: '+1 415 555 0100' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  phone?: string;
 
-  @ApiProperty({
-    enum: HealthCondition,
-    description: 'The health condition of the person',
+  @ApiProperty({ enum: QUESTIONNAIRE_OPTIONS.countries })
+  @IsIn(QUESTIONNAIRE_OPTIONS.countries, { message: 'Select a country' })
+  country: string;
+
+  @ApiProperty({ enum: QUESTIONNAIRE_OPTIONS.employmentTypes })
+  @IsIn(QUESTIONNAIRE_OPTIONS.employmentTypes, {
+    message: 'Select employment type',
   })
-  @IsEnum(HealthCondition, { message: 'Health condition is required' })
-  healthCondition: HealthCondition;
+  employmentType: string;
 
-  @ApiProperty({
-    enum: YesNo,
-    description: 'Whether the person has experienced symptoms',
-  })
-  @IsEnum(YesNo, { message: 'Experienced symptoms is required' })
-  experiencedSymptoms: YesNo;
+  @ApiProperty({ enum: QUESTIONNAIRE_OPTIONS.departments })
+  @IsIn(QUESTIONNAIRE_OPTIONS.departments, { message: 'Select a department' })
+  department: string;
 
-  @ApiProperty({
-    description: 'The symptoms experienced by the person',
-    example: 'Cough and fever',
-    required: false,
-  })
-  @ValidateIf((o) => o.experiencedSymptoms === YesNo.Yes)
-  @IsNotEmpty({ message: 'Please list your symptoms' })
-  @IsString({ message: 'Please list your symptoms' })
-  symptoms?: string;
+  @ApiProperty({ enum: QUESTIONNAIRE_OPTIONS.seniorityLevels })
+  @IsIn(QUESTIONNAIRE_OPTIONS.seniorityLevels, { message: 'Select seniority' })
+  seniority: string;
 
-  @ApiProperty({
-    description: 'Details about any chronic condition the person has',
-    example: 'Diagnosed with chronic arthritis',
-    required: false,
+  @ApiProperty({ enum: QUESTIONNAIRE_OPTIONS.workArrangements })
+  @IsIn(QUESTIONNAIRE_OPTIONS.workArrangements, {
+    message: 'Select work arrangement',
   })
-  @ValidateIf((o) => o.healthCondition === HealthCondition.ChronicIllness)
-  @IsNotEmpty({ message: 'Please provide details about your chronic illness' })
-  @IsString({ message: 'Please provide details about your chronic illness' })
-  chronicConditionDetails?: string;
+  workArrangement: string;
+
+  @ApiProperty({ enum: QUESTIONNAIRE_OPTIONS.contactMethods })
+  @IsIn(QUESTIONNAIRE_OPTIONS.contactMethods, {
+    message: 'Select preferred contact',
+  })
+  preferredContact: string;
+
+  @ApiProperty({ example: '2026-06-01' })
+  @IsDateString({}, { message: 'Pick an availability date' })
+  availabilityDate: string;
+
+  @ApiProperty({ example: true })
+  @IsBoolean()
+  newsletter: boolean;
+
+  @ApiPropertyOptional({ example: 'Relocating from Austin in Q3.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
 }

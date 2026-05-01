@@ -29,7 +29,6 @@ services:
       DATABASE_USERNAME: root
       DATABASE_PASSWORD: password
       DATABASE_NAME: healthcare
-      ENCRYPTION_KEY: test1
       PORT: 3006
     ports:
       - "3006:3006"

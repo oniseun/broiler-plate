@@ -33,10 +33,10 @@ async function bootstrap() {
   );
 
   const config = new DocumentBuilder()
-    .setTitle('Healthcare API')
-    .setDescription('API documentation for the Healthcare application')
+    .setTitle('Questionnaire API')
+    .setDescription('REST API for the intake questionnaire (NestJS + MySQL)')
     .setVersion('1.0')
-    .addTag('healthcare')
+    .addTag('questionnaires')
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);

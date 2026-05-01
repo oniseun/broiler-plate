@@ -1,70 +1,71 @@
-Project Setup
-=============
+# Silver Journey — intake questionnaire
 
-This project uses Docker Compose to bootstrap the entire application, including the frontend, backend, and MySQL database.
+Bare-metal local development: **MySQL** + **NestJS** (`backend/`) + **React** (`frontend/`).
 
-Frontend
---------
+## Prerequisites
 
-The frontend is a React application served by an Nginx server.
+- Node **18.19** (`nvm use` reads `.nvmrc`)
+- Docker (only for MySQL), or any MySQL 8 reachable from `.env`
 
-Frontend Endpoint: `http://localhost:3005`
+## One-time setup
 
-Backend
--------
+```bash
+cd backend && npm run setup
+cd ../frontend && npm run setup
+```
 
-The backend is a NestJS application.
+`setup` copies env samples and installs dependencies.
 
-Backend Endpoint: `http://localhost:3006`
+## Run (two terminals)
 
-Swagger Documentation: `http://localhost:3006/api`
+**1 — Database**
 
-MySQL Database
---------------
+```bash
+cd backend && npm run start:db
+```
 
-The project includes a MySQL database configured with Docker.
+Starts MySQL from `backend/docker-compose.yml` on port **3306** (aligns with `backend/.envexample`).
 
-Running the Application
------------------------
+**2 — API**
 
-To run the entire application using Docker Compose, use the following command:
+```bash
+cd backend && npm run start:dev
+```
 
-    docker-compose up --build
+- API: [http://localhost:3006](http://localhost:3006)  
+- Swagger: [http://localhost:3006/api](http://localhost:3006/api)
 
-Resources Running
------------------
+**3 — UI**
 
-When you run the application with Docker Compose, the following resources will be started:
+```bash
+cd frontend && npm start
+```
 
-*   Nginx server for serving the frontend
-*   NestJS backend application
-*   MySQL database
+- App: [http://localhost:3005](http://localhost:3005)
 
-    
+## API shape
 
-Project Structure
------------------
+- `POST /questionnaires` — create (validated with `class-validator`)
+- `GET /questionnaires` — list all submissions (newest first); used by the **All submissions** tab in the UI
 
-Your project structure should look like this:
+Environment variables for the API live in `backend/.env` (from `.envexample`). Sync drop-down options between:
 
-    
-    root/
-    |-- backend/
-    |   |-- src/
-    |   |-- .env
-    |   |-- Dockerfile
-    |-- frontend/
-    |   |-- src/
-    |   |-- public/
-    |   |-- nginx.conf
-    |   |-- .env.development.local
-    |   |-- Dockerfile.nginx
-    |-- docker-compose.yml
-    
+- `backend/src/questionnaire/dto/create-questionnaire.dto.ts` → `QUESTIONNAIRE_OPTIONS`
+- `frontend/src/constants/questionnaireOptions.ts`
 
-    
+## Optional: full stack in Docker
 
-Conclusion
-----------
+From the repo root:
 
-This setup ensures that the entire application, including the frontend, backend, and MySQL database, is bootstrapped using Docker Compose without the need to configure anything. Just run `docker-compose up --build` to start the application.
+```bash
+docker compose up --build
+```
+
+## Tests
+
+```bash
+cd backend && npm test
+cd ../frontend && CI=true npm test
+```
+
+`npm run test:e2e` in the backend expects a running MySQL with the same settings as `.env`.

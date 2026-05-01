@@ -5,48 +5,52 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { HealthCondition } from '../../common/enums/health-condition.enum';
-import { Gender } from '../../common/enums/gender.enum';
-import { YesNo } from '../../common/enums/yes-no.enum';
 
-@Entity()
+@Entity({ name: 'questionnaires' })
 export class Questionnaire {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
-  name: string;
+  @Column({ length: 120 })
+  fullName: string;
 
-  @Column('int')
-  age: number;
+  @Column({ length: 255 })
+  email: string;
 
-  @Column({
-    type: 'enum',
-    enum: Gender,
-  })
-  gender: Gender;
+  @Column({ length: 32, nullable: true })
+  phone: string | null;
 
-  @Column({
-    type: 'enum',
-    enum: HealthCondition,
-  })
-  healthCondition: HealthCondition;
+  @Column({ length: 64 })
+  country: string;
 
-  @Column({
-    type: 'enum',
-    enum: YesNo,
-  })
-  experiencedSymptoms: YesNo;
+  @Column({ length: 32 })
+  employmentType: string;
 
-  @Column({ nullable: true })
-  symptoms?: string;
+  @Column({ length: 64 })
+  department: string;
 
-  @Column({ nullable: true })
-  chronicConditionDetails?: string;
+  @Column({ length: 16 })
+  seniority: string;
+
+  @Column({ length: 16 })
+  workArrangement: string;
+
+  @Column({ length: 16 })
+  preferredContact: string;
+
+  /** Stored as YYYY-MM-DD (avoids driver timezone quirks). */
+  @Column({ length: 10 })
+  availabilityDate: string;
+
+  @Column({ type: 'boolean', default: false })
+  newsletter: boolean;
+
+  @Column({ type: 'text', nullable: true })
+  notes: string | null;
 
   @CreateDateColumn()
-  dateCreated: Date;
+  createdAt: Date;
 
   @UpdateDateColumn()
-  dateUpdated: Date;
+  updatedAt: Date;
 }

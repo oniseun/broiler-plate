@@ -17,7 +17,7 @@ import { PinoLoggerModule } from './pino-logger';
         type: 'mysql',
         driver: require('mysql2'),
         host: configService.get<string>('DATABASE_HOST'),
-        port: +configService.get<number>('MYSQL_PORT'),
+        port: +(configService.get<string>('DATABASE_PORT') ?? '3306'),
         username: configService.get<string>('DATABASE_USERNAME'),
         password: configService.get<string>('DATABASE_PASSWORD'),
         database: configService.get<string>('DATABASE_NAME'),

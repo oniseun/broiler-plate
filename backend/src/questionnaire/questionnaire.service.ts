@@ -1,14 +1,9 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Questionnaire } from './entities/questionnaire.entity';
 import { CreateQuestionnaireDto } from './dto/create-questionnaire.dto';
 import { QuestionnaireListDto } from './dto/questionnaire-list.dto';
-import * as CryptoJS from 'crypto-js';
-import { HealthCondition } from '../common/enums/health-condition.enum';
-import { YesNo } from '../common/enums/yes-no.enum';
-import { validate } from 'class-validator';
-import { plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class QuestionnaireService {
@@ -17,63 +12,44 @@ export class QuestionnaireService {
     private readonly questionnaireRepository: Repository<Questionnaire>,
   ) {}
 
-  async create(
-    createQuestionnaireDto: CreateQuestionnaireDto,
-  ): Promise<Questionnaire> {
-    const dtoInstance = plainToInstance(
-      CreateQuestionnaireDto,
-      createQuestionnaireDto,
-    );
-    const errors = await validate(dtoInstance);
-    if (errors.length > 0) {
-      throw new BadRequestException(errors);
-    }
-
-    if (
-      createQuestionnaireDto.experiencedSymptoms === YesNo.No &&
-      createQuestionnaireDto.symptoms
-    ) {
-      throw new BadRequestException(
-        'symptoms should not be provided if experienced symptoms is no',
-      );
-    }
-
-    if (
-      createQuestionnaireDto.healthCondition !==
-        HealthCondition.ChronicIllness &&
-      createQuestionnaireDto.chronicConditionDetails
-    ) {
-      throw new BadRequestException(
-        'chronicConditionDetails should not be provided if healthCondition is not chronic illness',
-      );
-    }
-
-    const encryptedName = CryptoJS.AES.encrypt(
-      createQuestionnaireDto.name,
-      process.env.ENCRYPTION_KEY,
-    ).toString();
-    const questionnaire = this.questionnaireRepository.create({
-      ...createQuestionnaireDto,
-      name: encryptedName,
+  async create(dto: CreateQuestionnaireDto): Promise<Questionnaire> {
+    const row = this.questionnaireRepository.create({
+      fullName: dto.fullName.trim(),
+      email: dto.email.trim().toLowerCase(),
+      phone: dto.phone?.trim() || null,
+      country: dto.country,
+      employmentType: dto.employmentType,
+      department: dto.department,
+      seniority: dto.seniority,
+      workArrangement: dto.workArrangement,
+      preferredContact: dto.preferredContact,
+      availabilityDate: dto.availabilityDate.slice(0, 10),
+      newsletter: dto.newsletter,
+      notes: dto.notes?.trim() || null,
     });
-    return this.questionnaireRepository.save(questionnaire);
+    return this.questionnaireRepository.save(row);
   }
 
   async findAll(): Promise<QuestionnaireListDto[]> {
-    const questionnaires = await this.questionnaireRepository.find({
-      order: {
-        dateCreated: 'DESC',
-      },
+    const rows = await this.questionnaireRepository.find({
+      order: { createdAt: 'DESC' },
     });
-    return questionnaires.map(
-      (questionnaire) =>
-        new QuestionnaireListDto({
-          ...questionnaire,
-          name: CryptoJS.AES.decrypt(
-            questionnaire.name,
-            process.env.ENCRYPTION_KEY,
-          ).toString(CryptoJS.enc.Utf8),
-        }),
-    );
+    return rows.map((q) => ({
+      id: q.id,
+      fullName: q.fullName,
+      email: q.email,
+      phone: q.phone,
+      country: q.country,
+      employmentType: q.employmentType,
+      department: q.department,
+      seniority: q.seniority,
+      workArrangement: q.workArrangement,
+      preferredContact: q.preferredContact,
+      availabilityDate: q.availabilityDate,
+      newsletter: q.newsletter,
+      notes: q.notes,
+      createdAt: q.createdAt,
+      updatedAt: q.updatedAt,
+    }));
   }
 }
