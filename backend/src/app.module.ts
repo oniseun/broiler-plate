@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { QuestionnaireModule } from './questionnaire/questionnaire.module';
+import { RemoteApiModule } from './remote-api/remote-api.module';
 import { PinoLoggerModule } from './pino-logger';
 
 @Module({
@@ -27,6 +28,7 @@ import { PinoLoggerModule } from './pino-logger';
       inject: [ConfigService],
     }),
     QuestionnaireModule,
+    RemoteApiModule,
     PinoLoggerModule,
   ],
   controllers: [AppController],

@@ -47,6 +47,8 @@ cd frontend && npm start
 
 - `POST /questionnaires` — create (validated with `class-validator`)
 - `GET /questionnaires` — list all submissions (newest first); used by the **All submissions** tab in the UI
+- `GET /remote/posts/:id` — demo outbound HTTP via `@nestjs/axios` → [JSONPlaceholder](https://jsonplaceholder.typicode.com) (`REMOTE_API_BASE_URL` in `.env`)
+- `GET /remote/config` — shows the resolved remote base URL
 
 Environment variables for the API live in `backend/.env` (from `.envexample`). Sync drop-down options between:
 

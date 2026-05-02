@@ -1,3 +1,6 @@
+# Optional override for RemoteApiModule (JSONPlaceholder demo)
+REMOTE_API_BASE_URL=https://jsonplaceholder.typicode.com
+
 DATABASE_HOST=localhost
 DATABASE_PORT=3306
 DATABASE_USERNAME=root
